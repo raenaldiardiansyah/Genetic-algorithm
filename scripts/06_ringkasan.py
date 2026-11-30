@@ -1,12 +1,10 @@
-"""Ringkasan hasil: GA vs nearest neighbor (Wilcoxon + koreksi Holm) dan gap ke Held-Karp."""
+"""Ringkasan hasil: GA vs Greedy (nearest neighbor) dan gap ke optimum A* (10 toko)."""
 import sys, os, pathlib
 RAKIT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAKIT))
 os.chdir(RAKIT)
 import numpy as np
 import pandas as pd
-from scipy.stats import wilcoxon
-from ga_rute.statistik import holm, efek_rank_biserial
 
 
 frames = []
@@ -21,25 +19,19 @@ df = pd.concat(frames, ignore_index=True)
 baris = []
 for (merek, gudang, n), g in df.groupby(["merek", "gudang", "n"]):
     d = (g["nn_km"] - g["ga_km"]).values          # > 0 berarti GA lebih pendek
-    try:
-        p = wilcoxon(d, alternative="greater").pvalue
-    except ValueError:                             # semua selisih nol
-        p = 1.0
     item = dict(merek=merek, gudang=gudang, n=n, jumlah=len(g),
                 ga_rata_km=g["ga_km"].mean(), nn_rata_km=g["nn_km"].mean(),
                 hemat_median_pct=float(np.median(100 * d / g["nn_km"].values)),
                 ga_lebih_baik_pct=100 * float((d > 1e-9).mean()),
                 ga_sama_pct=100 * float((np.abs(d) <= 1e-9).mean()),
-                efek_r=efek_rank_biserial(d), p=p)
-    if n <= 10 and g["hk_km"].notna().all():
-        gap = 100 * (g["ga_km"] - g["hk_km"]) / g["hk_km"]
-        item["gap_hk_rata_pct"] = float(gap.mean())
+                ga_kalah_pct=100 * float((d < -1e-9).mean()))
+    if n <= 10 and g["astar_km"].notna().all():
+        gap = 100 * (g["ga_km"] - g["astar_km"]) / g["astar_km"]
+        item["gap_astar_rata_pct"] = float(gap.mean())
         item["optimal_pct"] = 100 * float((gap <= 1e-6).mean())
     baris.append(item)
 
 ring = pd.DataFrame(baris)
-ring["p_holm"] = holm(ring["p"].values)
-ring = ring.drop(columns=["p"])
 pd.set_option("display.width", 250)
 pd.set_option("display.max_columns", 30)
 print(ring.round(3).to_string(index=False))
@@ -47,35 +39,9 @@ ring.round(4).to_csv("hasil/ringkasan.csv", index=False)
 print("\nDisimpan di hasil/ringkasan.csv")
 
 
-# ---------------- tambahan: GA vs OR-Tools (20 dan 30 toko) ----------------
 KUNCI = ["merek", "gudang", "n", "skenario"]
-orf = [pd.read_csv(f"hasil/ortools_{m}.csv") for m in ("indomaret", "alfamart")
-       if pathlib.Path(f"hasil/ortools_{m}.csv").exists()]
-if orf:
-    gab = df.merge(pd.concat(orf, ignore_index=True)[KUNCI + ["or_km"]], on=KUNCI)
-    baris = []
-    for (merek, gudang, n), g in gab.groupby(["merek", "gudang", "n"]):
-        gap = 100 * (g["ga_km"] - g["or_km"]) / g["or_km"]
-        gap_nn = 100 * (g["nn_km"] - g["or_km"]) / g["or_km"]
-        d = (g["ga_km"] - g["or_km"]).values
-        try:
-            p = wilcoxon(d, alternative="two-sided").pvalue
-        except ValueError:
-            p = 1.0
-        baris.append(dict(merek=merek, gudang=gudang, n=n, jumlah=len(g),
-                          gap_ga_median_pct=gap.median(), q1=gap.quantile(.25),
-                          q3=gap.quantile(.75), gap_ga_maks_pct=gap.max(),
-                          gap_nn_median_pct=gap_nn.median(),
-                          ga_lebih_baik_dari_or_pct=100 * float((d < -1e-9).mean()),
-                          efek_r=efek_rank_biserial(d), p=p))   # efek_r > 0: GA lebih panjang
-    t2 = pd.DataFrame(baris)
-    t2["p_holm"] = holm(t2["p"].values)
-    t2 = t2.drop(columns=["p"])
-    print("\n=== GA vs OR-Tools (gap positif = GA lebih panjang dari OR-Tools) ===")
-    print(t2.round(3).to_string(index=False))
-    t2.round(4).to_csv("hasil/ringkasan_ortools.csv", index=False)
 
-# ---------------- tambahan: GA murni vs GA + 2-opt ----------------
+# ---------------- tambahan: GA murni vs GA + 2-opt (Hill Climbing) ----------------
 dua = [pd.read_csv(f"hasil/hasil_{m}_2opt.csv") for m in ("indomaret", "alfamart")
        if pathlib.Path(f"hasil/hasil_{m}_2opt.csv").exists()]
 if dua:

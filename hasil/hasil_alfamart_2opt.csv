@@ -1,4 +1,4 @@
-merek,gudang,n,skenario,seed,ga_km,nn_km,hk_km,waktu_ga_s,rute_ga
+merek,gudang,n,skenario,seed,ga_km,nn_km,astar_km,waktu_ga_s,rute_ga
 alfamart,1,10,2,110002,36.1812,39.9805,36.1812,2.95,110 19 127 66 58 129 5 118 4 124
 alfamart,1,10,1,110001,38.1869,44.3099,38.1869,3.16,62 126 140 116 6 17 135 113 95 66
 alfamart,1,10,3,110003,37.0722,40.0581,37.0722,3.21,117 63 128 16 57 68 58 40 43 69

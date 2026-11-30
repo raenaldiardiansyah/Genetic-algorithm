@@ -3,7 +3,7 @@ import numpy as np
 from ga_rute.ga import (panjang_rute, panjang_populasi, order_crossover,
                         mutasi_inversi, jalankan_ga, order_crossover_batch,
                         mutasi_inversi_batch, generasi_capai)
-from ga_rute.baselines import nearest_neighbor, held_karp
+from ga_rute.baselines import nearest_neighbor, a_star
 
 
 def matriks_acak(n_toko, seed=1):
@@ -47,23 +47,23 @@ def test_panjang_populasi_sama_dengan_satu_per_satu():
     assert np.allclose(panjang_populasi(D, pop), [panjang_rute(D, r) for r in pop])
 
 
-def test_held_karp_sama_dengan_brute_force():
+def test_a_star_sama_dengan_brute_force():
     D = matriks_acak(7)
-    rute, total = held_karp(D)
+    rute, total = a_star(D)
     assert np.isclose(total, brute_force(D))
     assert np.isclose(panjang_rute(D, rute), total)
 
 
 def test_nn_tidak_lebih_baik_dari_optimal():
     D = matriks_acak(8)
-    _, opt = held_karp(D)
+    _, opt = a_star(D)
     _, nn = nearest_neighbor(D)
     assert nn >= opt - 1e-9
 
 
 def test_ga_menemukan_optimal_pada_kasus_kecil():
     D = matriks_acak(8)
-    _, opt = held_karp(D)
+    _, opt = a_star(D)
     _, hasil, riwayat = jalankan_ga(D, ukuran_pop=60, generasi=200, seed=5)
     assert hasil <= opt * 1.001
     assert riwayat[-1] <= riwayat[0]  # elitisme: tidak pernah memburuk
@@ -74,7 +74,7 @@ def test_diversitas_dijaga_agar_tidak_macet():
     hasil_jaga, hasil_tanpa = [], []
     for s in range(5):
         D = matriks_acak(10, seed=s)
-        _, opt = held_karp(D)
+        _, opt = a_star(D)
         hasil_jaga.append(jalankan_ga(D, 100, 300, seed=s, jaga_keragaman=True)[1] / opt)
         hasil_tanpa.append(jalankan_ga(D, 100, 300, seed=s, jaga_keragaman=False)[1] / opt)
     assert np.mean(hasil_jaga) < np.mean(hasil_tanpa)

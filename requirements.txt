@@ -5,5 +5,4 @@ pandas
 scipy
 networkx
 osmnx
-ortools
 ipywidgets

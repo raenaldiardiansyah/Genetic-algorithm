@@ -1,8 +1,7 @@
 import numpy as np
-import pytest
 from ga_rute.ga import (pmx, probabilitas_rank, perbaiki_2opt, panjang_rute,
                         jalankan_ga)
-from ga_rute.baselines import held_karp
+from ga_rute.baselines import a_star
 
 
 def matriks_acak(n_toko, seed=1):
@@ -61,25 +60,13 @@ def test_2opt_tidak_memperburuk_dan_lokal_optimal():
 
 def test_opsi_ga_semuanya_jalan():
     D = matriks_acak(9, seed=2)
-    _, opt = held_karp(D)
+    _, opt = a_star(D)
     for kw in (dict(crossover="pmx"), dict(seleksi="rank"),
                dict(lokal="akhir"), dict(lokal="elit")):
         rute, hasil, riwayat = jalankan_ga(D, 40, 60, seed=3, **kw)
         assert sorted(rute.tolist()) == list(range(1, 10))
         assert np.isclose(hasil, panjang_rute(D, rute))
         assert hasil >= opt - 1e-9
-
-
-def test_ortools_tidak_lebih_buruk_dari_nn_dan_dekat_optimal():
-    pytest.importorskip("ortools")
-    from ga_rute.baselines import ortools_atsp, nearest_neighbor
-    D = matriks_acak(9, seed=6)
-    _, opt = held_karp(D)
-    rute, km = ortools_atsp(D, detik=2)
-    assert sorted(rute.tolist()) == list(range(1, 10))
-    assert np.isclose(km, panjang_rute(D, rute))
-    assert km <= nearest_neighbor(D)[1] + 1e-9
-    assert km <= opt * 1.02
 
 
 def test_callback_tidak_mengubah_hasil_dan_mencatat_per_generasi():

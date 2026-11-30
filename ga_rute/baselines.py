@@ -1,4 +1,4 @@
-"""Pembanding: Nearest Neighbor dan Held-Karp (optimal, hanya untuk N kecil)."""
+"""Pembanding: Greedy (Nearest Neighbor) dan A* (optimal, hanya untuk N kecil)."""
 import numpy as np
 
 
@@ -17,64 +17,35 @@ def nearest_neighbor(D):
     return np.array(rute), float(total)
 
 
-def held_karp(D):
-    """Rute optimal ATSP dengan dynamic programming. Praktis untuk N <= 15."""
-    n = D.shape[0] - 1
-    penuh = 1 << n
-    dp = np.full((penuh, n), np.inf)
-    induk = np.full((penuh, n), -1, dtype=int)
-    for j in range(n):
-        dp[1 << j, j] = D[0, j + 1]
-    for mask in range(1, penuh):
-        for j in range(n):
-            if not (mask >> j) & 1 or mask == (1 << j):
-                continue
-            prev = mask ^ (1 << j)
-            kandidat = dp[prev, :] + D[1:n + 1, j + 1]
-            k = int(np.argmin(kandidat))
-            dp[mask, j] = kandidat[k]
-            induk[mask, j] = k
-    akhir = dp[penuh - 1, :] + D[1:n + 1, 0]
-    j = int(np.argmin(akhir))
-    total = float(akhir[j])
-    rute, mask = [], penuh - 1
-    while j != -1:
-        rute.append(j + 1)
-        k = induk[mask, j]
-        mask ^= (1 << j)
-        j = k
-    return np.array(rute[::-1]), total
+def a_star(D):
+    """Rute optimal dengan A* search (materi Informed Search). Praktis untuk N <= 12.
 
-
-def ortools_atsp(D, detik=5, skala=1000):
-    """Patokan OR-Tools (guided local search). Kembalikan (rute toko 1..N, panjang km).
-
-    Jarak dibulatkan ke 1/skala km (skala 1000 = meter) karena OR-Tools memakai bilangan bulat.
-    Hasil 'best-known' bergantung pada batas waktu `detik`.
+    State = (toko yang sudah dikunjungi, posisi sekarang); goal = semua toko dikunjungi
+    lalu kembali ke gudang. g(n) = jarak yang sudah ditempuh.
+    h(n) = jumlah sisi masuk termurah ke tiap toko yang belum dikunjungi + ke gudang.
+    h tidak pernah melebihi sisa jarak sebenarnya (admissible), jadi hasilnya optimal.
     """
-    from ortools.constraint_solver import pywrapcp, routing_enums_pb2
-    n = D.shape[0]
-    bulat = np.rint(D * skala).astype(np.int64)
-    manajer = pywrapcp.RoutingIndexManager(n, 1, 0)
-    routing = pywrapcp.RoutingModel(manajer)
+    import heapq
+    n = D.shape[0] - 1
+    masuk = np.where(np.eye(n + 1, dtype=bool), np.inf, D).min(axis=0)   # sisi masuk termurah
+    penuh = (1 << n) - 1
 
-    def biaya(i, j):
-        return int(bulat[manajer.IndexToNode(i), manajer.IndexToNode(j)])
+    def h(mask):
+        return masuk[0] + sum(masuk[j + 1] for j in range(n) if not mask >> j & 1)
 
-    routing.SetArcCostEvaluatorOfAllVehicles(routing.RegisterTransitCallback(biaya))
-    p = pywrapcp.DefaultRoutingSearchParameters()
-    p.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
-    p.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
-    p.time_limit.seconds = int(detik)
-    solusi = routing.SolveWithParameters(p)
-    if solusi is None:
-        raise RuntimeError("OR-Tools tidak menemukan solusi")
-    idx, rute = routing.Start(0), []
-    while not routing.IsEnd(idx):
-        simpul = manajer.IndexToNode(idx)
-        if simpul != 0:
-            rute.append(simpul)
-        idx = solusi.Value(routing.NextVar(idx))
-    rute = np.array(rute)
-    total = D[0, rute[0]] + D[rute[:-1], rute[1:]].sum() + D[rute[-1], 0]
-    return rute, float(total)
+    antrian = [(h(0), 0.0, 0, 0, ())]          # (f, g, mask, posisi, rute)
+    terbaik = {}
+    while antrian:
+        f, g, mask, pos, rute = heapq.heappop(antrian)
+        if pos == -1:                           # goal: sudah kembali ke gudang
+            return np.array(rute), float(g)
+        if terbaik.get((mask, pos), np.inf) <= g:
+            continue
+        terbaik[(mask, pos)] = g
+        if mask == penuh:
+            heapq.heappush(antrian, (g + D[pos, 0], g + D[pos, 0], mask, -1, rute))
+            continue
+        for j in range(n):
+            if not mask >> j & 1:
+                m2, g2 = mask | 1 << j, g + D[pos, j + 1]
+                heapq.heappush(antrian, (g2 + h(m2), g2, m2, j + 1, rute + (j + 1,)))

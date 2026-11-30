@@ -1,5 +1,5 @@
 """Eksperimen parameter GA pada skenario TERPISAH (k = 101..), anggaran sama 100.000 evaluasi.
-Satu faktor diubah sekali waktu dari konfigurasi dasar; patokan = OR-Tools.
+Satu faktor diubah sekali waktu dari konfigurasi dasar; patokan = Greedy (nearest neighbor).
 
     python scripts/09_eksperimen_parameter.py --merek indomaret --n 30
     python scripts/09_eksperimen_parameter.py --jumlah 2 --seeds 1 --n 20     # uji cepat
@@ -13,7 +13,7 @@ import pandas as pd
 from multiprocessing import Pool
 from ga_rute import konfig
 from ga_rute.ga import jalankan_ga
-from ga_rute.baselines import ortools_atsp
+from ga_rute.baselines import nearest_neighbor
 from ga_rute.skenario import skenario_ke
 
 ANGGARAN = 100_000
@@ -38,11 +38,11 @@ def _skenario(merek, n, k):
 
 
 def kerjakan(arg):
-    merek, n, k, nama, seed_ke, detik = arg
+    merek, n, k, nama, seed_ke = arg
     Ds, seed, gudang = _skenario(merek, n, k)
-    if nama == "OR-Tools":
+    if nama == "Greedy":
         return dict(konfig=nama, skenario=k, gudang=gudang, seed_ke=0,
-                    km=ortools_atsp(Ds, detik)[1], detik=0.0)
+                    km=nearest_neighbor(Ds)[1], detik=0.0)
     c = {**DASAR, **KONFIG[nama]}
     t = time.time()
     _, km, _ = jalankan_ga(Ds, c["pop"], ANGGARAN // c["pop"], p_mut=c["mut"],
@@ -58,15 +58,14 @@ def main():
     ap.add_argument("--n", type=int, default=30, choices=[10, 20, 30])
     ap.add_argument("--jumlah", type=int, default=20, help="jumlah skenario penyetelan")
     ap.add_argument("--seeds", type=int, default=3)
-    ap.add_argument("--detik", type=int, default=2, help="batas waktu OR-Tools")
     ap.add_argument("--proses", type=int, default=os.cpu_count())
     a = ap.parse_args()
     ks = range(101, 101 + a.jumlah)
-    tugas = [(a.merek, a.n, k, "OR-Tools", 0, a.detik) for k in ks]
-    tugas += [(a.merek, a.n, k, nama, s, a.detik)
+    tugas = [(a.merek, a.n, k, "Greedy", 0) for k in ks]
+    tugas += [(a.merek, a.n, k, nama, s)
               for nama in KONFIG for k in ks for s in range(a.seeds)]
     print(f"{len(tugas)} proses ({len(KONFIG)} konfigurasi x {a.jumlah} skenario x {a.seeds} seed "
-          f"+ OR-Tools), {a.proses} core")
+          f"+ Greedy), {a.proses} core")
     mulai = time.time()
     with Pool(a.proses) as pool:
         baris = pool.map(kerjakan, tugas, chunksize=1)
@@ -74,21 +73,21 @@ def main():
     os.makedirs("hasil", exist_ok=True)
     df.to_csv(f"hasil/parameter_{a.merek}_n{a.n}.csv", index=False)
 
-    ref = df[df.konfig == "OR-Tools"].set_index("skenario")["km"]
-    ga = df[df.konfig != "OR-Tools"].copy()
-    ga["gap_pct"] = 100 * (ga["km"] - ga["skenario"].map(ref)) / ga["skenario"].map(ref)
-    per_skenario = ga.groupby(["konfig", "skenario"])["gap_pct"].mean().unstack(0)   # rata2 antar seed
+    ref = df[df.konfig == "Greedy"].set_index("skenario")["km"]
+    ga = df[df.konfig != "Greedy"].copy()
+    ga["hemat_pct"] = 100 * (ga["skenario"].map(ref) - ga["km"]) / ga["skenario"].map(ref)
+    per_skenario = ga.groupby(["konfig", "skenario"])["hemat_pct"].mean().unstack(0)   # rata2 antar seed
     dasar = per_skenario["dasar"]
     baris = []
     for nama in KONFIG:
         x = per_skenario[nama]
-        baris.append(dict(konfigurasi=nama, gap_rata_pct=x.mean(), gap_median_pct=x.median(),
-                          gap_std_antar_skenario=x.std(),
-                          lebih_baik_dari_dasar_pct=100 * float((x < dasar - 1e-9).mean()) if nama != "dasar" else np.nan,
+        baris.append(dict(konfigurasi=nama, hemat_rata_pct=x.mean(), hemat_median_pct=x.median(),
+                          hemat_std_antar_skenario=x.std(),
+                          lebih_baik_dari_dasar_pct=100 * float((x > dasar + 1e-9).mean()) if nama != "dasar" else np.nan,
                           detik_per_run=ga[ga.konfig == nama]["detik"].mean()))
-    ring = pd.DataFrame(baris).sort_values("gap_rata_pct")
+    ring = pd.DataFrame(baris).sort_values("hemat_rata_pct", ascending=False)
     pd.set_option("display.width", 200)
-    print(f"\n=== Gap GA ke OR-Tools, {a.merek}, {a.n} toko, {a.jumlah} skenario penyetelan, "
+    print(f"\n=== Penghematan GA dibanding Greedy (lebih besar = lebih baik), {a.merek}, {a.n} toko, {a.jumlah} skenario penyetelan, "
           f"rata-rata {a.seeds} seed ===")
     print(ring.round(3).to_string(index=False))
     ring.round(4).to_csv(f"hasil/ringkasan_parameter_{a.merek}_n{a.n}.csv", index=False)

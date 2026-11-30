@@ -1,4 +1,4 @@
-"""Bagian bersama skrip eksperimen yang bisa dilanjutkan (05_runner.py, 08_ortools.py)."""
+"""Bagian bersama skrip eksperimen yang bisa dilanjutkan (05_runner.py)."""
 import csv
 import time
 from functools import lru_cache

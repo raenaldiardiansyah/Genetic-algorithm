@@ -1,4 +1,4 @@
-"""Langkah 4: jalankan GA, nearest neighbor (dan Held-Karp untuk 10 toko)
+"""Langkah 4: jalankan GA, nearest neighbor (dan A* untuk 10 toko)
 pada semua skenario. Memakai banyak core CPU dan bisa DILANJUTKAN: hasil ditulis
 per skenario ke hasil/hasil_<merek>.csv, skenario yang sudah ada dilewati.
 
@@ -13,11 +13,11 @@ os.chdir(RAKIT)
 
 from ga_rute import konfig
 from ga_rute.ga import jalankan_ga
-from ga_rute.baselines import nearest_neighbor, held_karp
+from ga_rute.baselines import nearest_neighbor, a_star
 from ga_rute.skenario import skenario_ke
 from ga_rute.runner import muat_matriks, sudah_selesai, jalankan_dan_tulis
 
-KOLOM = ["merek", "gudang", "n", "skenario", "seed", "ga_km", "nn_km", "hk_km",
+KOLOM = ["merek", "gudang", "n", "skenario", "seed", "ga_km", "nn_km", "astar_km",
          "waktu_ga_s", "rute_ga"]
 
 
@@ -29,10 +29,10 @@ def kerjakan(tugas):
                                  lokal=lokal)
     waktu = time.time() - t
     _, nn_km = nearest_neighbor(Ds)
-    hk_km = round(held_karp(Ds)[1], 4) if n <= 10 else ""
+    astar_km = round(a_star(Ds)[1], 4) if n <= 10 else ""
     urutan = toko[rute - 1] - konfig.JUMLAH_GUDANG      # nomor baris di data/<merek>.csv
     return dict(merek=merek, gudang=g + 1, n=n, skenario=k, seed=seed,
-                ga_km=round(ga_km, 4), nn_km=round(nn_km, 4), hk_km=hk_km,
+                ga_km=round(ga_km, 4), nn_km=round(nn_km, 4), astar_km=astar_km,
                 waktu_ga_s=round(waktu, 2), rute_ga=" ".join(map(str, urutan)))
 
 

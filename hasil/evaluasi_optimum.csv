@@ -1,4 +1,4 @@
-merek,gudang,n,skenario,seed,ga_km,hk_km,generasi_optimum,evaluasi_optimum
+merek,gudang,n,skenario,seed,ga_km,astar_km,generasi_optimum,evaluasi_optimum
 indomaret,1,10,1,110001,39.1199,39.1199,24,2452
 indomaret,1,10,2,110002,33.953,33.953,40,4020
 indomaret,1,10,3,110003,41.135,41.135,181,17838

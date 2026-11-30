@@ -20,7 +20,7 @@ import osmnx as ox
 from ga_rute import konfig
 from ga_rute.data import simpul_terdekat
 from ga_rute.ga import jalankan_ga, panjang_rute
-from ga_rute.baselines import nearest_neighbor, held_karp
+from ga_rute.baselines import nearest_neighbor, a_star
 from ga_rute.skenario import skenario_ke
 from ga_rute.visual import jalur_rute, pilih_bingkai
 
@@ -73,9 +73,9 @@ def main():
     lat = np.concatenate([[gudang["lat"].iloc[g]], toko_csv["lat"].values[toko - n_gudang]])
     simpul, _ = simpul_terdekat(G, lon, lat)
 
-    print("Menjalankan nearest neighbor dan GA ...")
+    print("Menjalankan Greedy (nearest neighbor) dan GA ...")
     rute_nn, km_nn = nearest_neighbor(Ds)
-    km_hk = held_karp(Ds)[1] if a.n <= 12 else None
+    km_opt = a_star(Ds)[1] if a.n <= 12 else None
     bingkai = set(pilih_bingkai(konfig.GENERASI, a.bingkai))
     rekam = {}
 
@@ -85,7 +85,7 @@ def main():
 
     rute_ga, km_ga, riwayat = jalankan_ga(Ds, konfig.UKURAN_POP, konfig.GENERASI, seed=seed,
                                           callback=catat)
-    print(f"NN {km_nn:.3f} km | GA {km_ga:.3f} km" + (f" | optimum {km_hk:.3f} km" if km_hk else ""))
+    print(f"NN {km_nn:.3f} km | GA {km_ga:.3f} km" + (f" | optimum {km_opt:.3f} km" if km_opt else ""))
 
     # ---- batas peta: sekitar titik + jalur yang dilalui ----
     cache = {}
@@ -101,15 +101,15 @@ def main():
     # ---- 1. peta NN vs GA ----
     fig, axes = plt.subplots(1, 2, figsize=(13, 6.5))
     for ax, (xs, ys), warna, judul in (
-            (axes[0], (xs_nn, ys_nn), WARNA_NN, f"Nearest neighbor: {km_nn:.2f} km"),
+            (axes[0], (xs_nn, ys_nn), WARNA_NN, f"Greedy (nearest neighbor): {km_nn:.2f} km"),
             (axes[1], (xs_ga, ys_ga), WARNA_GA, f"Algoritma Genetika: {km_ga:.2f} km")):
         siapkan_peta(ax, tepi, kotak, lon, lat, kode)
         ax.plot(xs, ys, color=warna, linewidth=2.2, alpha=0.9, zorder=3)
         ax.set_title(judul)
     hemat = 100 * (km_nn - km_ga) / km_nn
-    banding = (f"GA {abs(hemat):.1f}% lebih pendek dari nearest neighbor" if hemat > 0.05 else
-               f"GA {abs(hemat):.1f}% lebih panjang dari nearest neighbor" if hemat < -0.05 else
-               "GA sama dengan nearest neighbor")
+    banding = (f"GA {abs(hemat):.1f}% lebih pendek dari Greedy" if hemat > 0.05 else
+               f"GA {abs(hemat):.1f}% lebih panjang dari Greedy" if hemat < -0.05 else
+               "GA sama dengan Greedy")
     fig.suptitle(f"{a.merek.capitalize()}, gudang {a.gudang}, {a.n} gerai, skenario {a.k}   ({banding})")
     fig.tight_layout()
     f1 = f"hasil/peta_{nama}.png"
@@ -119,9 +119,9 @@ def main():
     # ---- 2. konvergensi ----
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(riwayat, color=WARNA_GA, label="GA: rute terbaik per generasi")
-    ax.axhline(km_nn, color=WARNA_NN, linestyle=":", label="nearest neighbor")
-    if km_hk:
-        ax.axhline(km_hk, color="#2a7471", linestyle="--", label="optimum (Held-Karp)")
+    ax.axhline(km_nn, color=WARNA_NN, linestyle=":", label="Greedy (nearest neighbor)")
+    if km_opt:
+        ax.axhline(km_opt, color="#2a7471", linestyle="--", label="optimum (A*)")
     ax.set_xlabel("Generasi")
     ax.set_ylabel("Panjang rute (km)")
     ax.set_title(f"Konvergensi GA ({a.merek}, gudang {a.gudang}, {a.n} gerai)")

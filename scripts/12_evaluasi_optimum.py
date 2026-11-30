@@ -1,5 +1,5 @@
 """Evaluasi sampai optimum (10 toko): berapa individu dievaluasi GA sampai rute
-terbaiknya pertama kali sama dengan optimum Held-Karp.
+terbaiknya pertama kali sama dengan optimum A*.
 
 Skenario dan seed sama dengan 05_runner.py, jadi ga_km harus sama dengan
 hasil/hasil_<merek>.csv (dicek di akhir).
@@ -19,7 +19,7 @@ import pandas as pd
 from multiprocessing import Pool
 from ga_rute import konfig
 from ga_rute.ga import jalankan_ga, generasi_capai
-from ga_rute.baselines import held_karp
+from ga_rute.baselines import a_star
 from ga_rute.skenario import skenario_ke
 
 N = 10
@@ -31,11 +31,11 @@ def kerjakan(tugas):
     D = np.load(f"data/matriks_{merek}.npy")
     Ds, _, seed = skenario_ke(D, g, N, k)
     _, ga_km, riwayat = jalankan_ga(Ds, konfig.UKURAN_POP, konfig.GENERASI, seed=seed)
-    hk_km = held_karp(Ds)[1]
-    gen = generasi_capai(riwayat, hk_km)
+    astar_km = a_star(Ds)[1]
+    gen = generasi_capai(riwayat, astar_km)
     evaluasi = konfig.UKURAN_POP + gen * (konfig.UKURAN_POP - N_ELIT) if gen >= 0 else -1
     return dict(merek=merek, gudang=g + 1, n=N, skenario=k, seed=seed,
-                ga_km=round(ga_km, 4), hk_km=round(hk_km, 4),
+                ga_km=round(ga_km, 4), astar_km=round(astar_km, 4),
                 generasi_optimum=gen, evaluasi_optimum=evaluasi)
 
 

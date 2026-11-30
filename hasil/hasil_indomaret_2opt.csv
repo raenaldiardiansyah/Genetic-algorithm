@@ -1,4 +1,4 @@
-merek,gudang,n,skenario,seed,ga_km,nn_km,hk_km,waktu_ga_s,rute_ga
+merek,gudang,n,skenario,seed,ga_km,nn_km,astar_km,waktu_ga_s,rute_ga
 indomaret,1,20,2,120002,50.58,58.8026,,3.7,70 69 169 125 62 126 133 151 167 82 75 108 165 97 9 13 116 32 47 158
 indomaret,1,10,2,110002,33.953,38.2075,33.953,4.23,157 70 150 10 154 44 151 76 9 129
 indomaret,1,10,1,110001,39.1199,42.6353,39.1199,4.28,169 39 154 133 164 76 72 116 137 12
