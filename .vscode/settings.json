@@ -2,7 +2,7 @@
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv312/Scripts/python.exe",
   "python.testing.pytestEnabled": true,
   "python.testing.pytestArgs": [
-    "tests"
+    "1_Program_GA/tests"
   ],
   "editor.formatOnSave": true
 }

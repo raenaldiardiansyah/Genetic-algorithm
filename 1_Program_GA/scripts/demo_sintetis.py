@@ -1,9 +1,11 @@
-"""Demo langkah 1: GA vs NN vs A* pada matriks jarak sintetis (tanpa OSM)."""
+"""Demo langkah 1: GA vs Greedy Search vs A* pada matriks jarak sintetis (tanpa OSM)."""
 import sys, os, pathlib
 RAKIT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAKIT))
 os.chdir(RAKIT)
 import numpy as np
+import matplotlib
+matplotlib.use("Agg")      # hanya menyimpan gambar, tidak perlu jendela
 import matplotlib.pyplot as plt
 from ga_rute.ga import jalankan_ga
 from ga_rute.baselines import nearest_neighbor, a_star
@@ -17,8 +19,8 @@ _, opt = a_star(D)
 _, nn = nearest_neighbor(D)
 rute, ga, riwayat = jalankan_ga(D, ukuran_pop=100, generasi=300, seed=0)
 
-print(f"A* (optimal): {opt:.2f}")
-print(f"Nearest neighbor   : {nn:.2f}")
+print(f"A* (optimal)       : {opt:.2f}")
+print(f"Greedy Search      : {nn:.2f}")
 print(f"GA                 : {ga:.2f}  (gap {100*(ga-opt)/opt:.2f}%)")
 print("Rute GA            : G ->", " -> ".join(f"T{t}" for t in rute), "-> G")
 
