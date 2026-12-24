@@ -58,8 +58,8 @@ Topik ini adalah opsi 3 Tugas Besar (Algoritma Genetika). GA mengikuti materi *1
 | Eksperimen parameter (Indomaret, 30 gerai, 36 kombinasi) | Selesai |
 | Evaluasi sampai optimum (10 gerai) | Selesai |
 | Visualisasi: grafik konvergensi, peta rute, GIF per generasi | Selesai (`scripts/11_visualisasi.py`, contoh di `hasil/`) |
-| Slide presentasi (15 slide, sesuai panduan dosen) | Selesai (`../3_Presentasi/`) |
-| Laporan tugas besar (template dosen) | Selesai (`../2_Laporan/`); unggah ke Google Drive belum |
+| Slide presentasi (15 slide, sesuai panduan dosen) | Selesai ([Google Drive](https://drive.google.com/drive/folders/1kIxJQK-yEmx-IT9L8svW-edXmvM5DScY?usp=sharing)) |
+| Laporan tugas besar (template dosen) | Selesai ([Google Drive](https://drive.google.com/drive/folders/1kIxJQK-yEmx-IT9L8svW-edXmvM5DScY?usp=sharing)); link YouTube belum diisi |
 | Notebook demo, termasuk "Coba sendiri": isi gerai dan urutannya, lalu bandingkan dengan GA, Greedy, dan A\* | Selesai (`ga_demo.ipynb`) |
 | Repositori GitHub | Selesai (github.com/raenaldiardiansyah/Genetic-algorithm) |
 | Video YouTube (publik) | **Belum** |

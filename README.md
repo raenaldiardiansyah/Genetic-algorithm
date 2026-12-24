@@ -10,9 +10,10 @@ Satu truk berangkat dari gudang, mengunjungi N gerai tepat satu kali, lalu kemba
 | Folder | Isi |
 |---|---|
 | [`1_Program_GA/`](1_Program_GA/) | Kode Python (GA, pembanding, data, skrip eksperimen, tes, notebook demo) dan hasil eksperimen. Dokumentasi lengkap ada di [`1_Program_GA/README.md`](1_Program_GA/README.md). |
-| [`2_Laporan/`](2_Laporan/) | Laporan sesuai template dosen (`.docx` dan `.pdf`) dan folder `screenshot/` berisi tangkapan layar program. |
-| [`3_Presentasi/`](3_Presentasi/) | Slide presentasi 15 halaman (`.pptx` dan `.pdf`). |
+| [`2_Laporan/`](2_Laporan/) | Folder `screenshot/` berisi tangkapan layar program. |
 | [`4_Kekurangan/`](4_Kekurangan/) | Daftar hal yang belum selesai terhadap ketentuan dosen (NIM, link Drive dan YouTube, video). |
+
+Laporan dan slide presentasi ada di [Google Drive](https://drive.google.com/drive/folders/1kIxJQK-yEmx-IT9L8svW-edXmvM5DScY?usp=sharing).
 
 ## Menjalankan program
 

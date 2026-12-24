@@ -6,3 +6,6 @@ __pycache__/
 cache/
 .ipynb_checkpoints/
 berkas/
+2_Laporan/*.docx
+2_Laporan/*.pdf
+3_Presentasi/

@@ -1,6 +1,6 @@
 # 4. Kekurangan: yang belum selesai
 
-Dicek 23 Desember 2026 terhadap ketentuan dosen (*Tugas Besar Kecerdasan Buatan* dan *Video dan Isi Slide Tugas Besar*). Deadline pengumpulan: **Sabtu, 26 Desember 2026**.
+Dicek 24 Desember 2026 terhadap ketentuan dosen (*Tugas Besar Kecerdasan Buatan* dan *Video dan Isi Slide Tugas Besar*). Deadline pengumpulan: **Sabtu, 26 Desember 2026**.
 
 ## Status per ketentuan
 
@@ -9,18 +9,17 @@ Dicek 23 Desember 2026 terhadap ketentuan dosen (*Tugas Besar Kecerdasan Buatan*
 | Program Python, disimpan di GitHub publik | Selesai | – |
 | Dataset minimal 100 sampel | Selesai | – (172 gerai Indomaret, 144 Alfamart, 100 skenario per kombinasi) |
 | Teknik AI dari materi kuliah (opsi 3: Algoritma Genetika) | Selesai | – |
-| Laporan memakai template dosen | Selesai (`2_Laporan/`) | Tugas dan foto anggota, link YouTube |
-| Kontribusi setiap anggota ditulis di laporan | **Belum** | Isi bagian "Tim Penyusun" di laporan (foto dan tugas) |
-| Laporan diunggah ke Google Drive (publik) | **Belum** | Link folder sudah ada di laporan dan slide 8. Folder masih kosong (dicek 23 Des 2026): unggah laporan final ke sana |
-| Slide maksimal 15, struktur Pendahuluan sampai Kesimpulan | Selesai (`3_Presentasi/`, 15 slide) | Link YouTube di slide 8 |
-| Video maksimal 10 menit, diunggah ke YouTube (publik) | **Belum** | Rekam dan unggah (lihat syarat di bawah) |
+| Laporan memakai template dosen | Selesai ([Google Drive](https://drive.google.com/drive/folders/1kIxJQK-yEmx-IT9L8svW-edXmvM5DScY?usp=sharing)) | Link YouTube |
+| Kontribusi setiap anggota ditulis di laporan | Selesai | – |
+| Laporan diunggah ke Google Drive (publik) | Selesai | Ganti dengan versi final setelah link YouTube diisi |
+| Slide maksimal 15, struktur Pendahuluan sampai Kesimpulan | Selesai ([Google Drive](https://drive.google.com/drive/folders/1kIxJQK-yEmx-IT9L8svW-edXmvM5DScY?usp=sharing), 15 slide) | Link YouTube di slide 8 |
+| Video maksimal 10 menit, diunggah ke YouTube (publik) | **Belum** | Unggah ke YouTube (lihat syarat di bawah) |
 
 ## Daftar isian (hanya kelompok yang tahu)
 
-1. **Foto dan tugas tiap anggota**: bagian "Tim Penyusun" di akhir laporan (format dari template dosen).
-2. **Link YouTube** video: di bagian Deskripsi Mata Kuliah laporan dan slide 8.
+1. **Link YouTube** video: di bagian Deskripsi Mata Kuliah laporan dan slide 8.
 
-Setelah diisi, ekspor ulang PDF dari Word/PowerPoint agar `*.pdf` di folder 2 dan 3 ikut diperbarui.
+Setelah diisi, ekspor ulang PDF dari Word/PowerPoint lalu ganti file di Google Drive.
 
 ## Syarat video dari dosen
 
