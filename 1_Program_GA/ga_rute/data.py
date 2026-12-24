@@ -1,12 +1,10 @@
-"""Tahap 2: data OSM -> matriks jarak jalan (Dijkstra, asimetris).
+"""Tahap 2: data OSM -> matriks jarak jalan (Uniform Cost Search, asimetris).
 
 Fungsi matriks (simpul_terdekat, bangun_matriks) hanya butuh graf networkx
 dengan atribut simpul x (bujur), y (lintang) dan atribut sisi 'length' (meter),
 jadi bisa diuji tanpa internet.
 """
-import re
 import numpy as np
-import pandas as pd
 import networkx as nx
 
 KOTA = "Kota Bandung, Jawa Barat, Indonesia"
@@ -103,6 +101,7 @@ def bangun_matriks(G, lon, lat):
     simpul, jarak_snap = simpul_terdekat(G, lon, lat)
     panjang = {}
     for s in dict.fromkeys(simpul.tolist()):
+        # UCS dari satu titik ke semua titik (di networkx bernama dijkstra)
         panjang[s] = nx.single_source_dijkstra_path_length(G, s, weight="length")
     n = len(simpul)
     D = np.zeros((n, n))

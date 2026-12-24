@@ -1,4 +1,4 @@
-"""Ringkasan hasil: GA vs Greedy (nearest neighbor) dan gap ke optimum A* (10 toko)."""
+"""Ringkasan hasil: GA vs Greedy Search dan gap ke optimum A* (10 toko)."""
 import sys, os, pathlib
 RAKIT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAKIT))
@@ -38,23 +38,3 @@ print(ring.round(3).to_string(index=False))
 ring.round(4).to_csv("hasil/ringkasan.csv", index=False)
 print("\nDisimpan di hasil/ringkasan.csv")
 
-
-KUNCI = ["merek", "gudang", "n", "skenario"]
-
-# ---------------- tambahan: GA murni vs GA + 2-opt (Hill Climbing) ----------------
-dua = [pd.read_csv(f"hasil/hasil_{m}_2opt.csv") for m in ("indomaret", "alfamart")
-       if pathlib.Path(f"hasil/hasil_{m}_2opt.csv").exists()]
-if dua:
-    gab = df.merge(pd.concat(dua, ignore_index=True)[KUNCI + ["ga_km"]], on=KUNCI,
-                   suffixes=("", "_2opt"))
-    gab["perbaikan_pct"] = 100 * (gab["ga_km"] - gab["ga_km_2opt"]) / gab["ga_km"]
-    gab["2opt_kalah_dari_nn"] = gab["ga_km_2opt"] > gab["nn_km"] + 1e-9
-    gab["ga_kalah_dari_nn"] = gab["ga_km"] > gab["nn_km"] + 1e-9
-    t3 = gab.groupby(["merek", "n"]).agg(
-        jumlah=("ga_km", "size"), perbaikan_rata_pct=("perbaikan_pct", "mean"),
-        perbaikan_maks_pct=("perbaikan_pct", "max"),
-        ga_kalah_nn=("ga_kalah_dari_nn", "sum"),
-        ga2opt_kalah_nn=("2opt_kalah_dari_nn", "sum")).reset_index()
-    print("\n=== GA murni vs GA + 2-opt (pada skenario yang sama) ===")
-    print(t3.round(3).to_string(index=False))
-    t3.round(4).to_csv("hasil/ringkasan_2opt.csv", index=False)

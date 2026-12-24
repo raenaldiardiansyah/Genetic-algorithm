@@ -1,6 +1,6 @@
 # 4. Kekurangan: yang belum selesai
 
-Dicek 15 Desember 2026 terhadap ketentuan dosen (*Tugas Besar Kecerdasan Buatan* dan *Video dan Isi Slide Tugas Besar*). Deadline pengumpulan: **Sabtu, 26 Desember 2026**.
+Dicek 23 Desember 2026 terhadap ketentuan dosen (*Tugas Besar Kecerdasan Buatan* dan *Video dan Isi Slide Tugas Besar*). Deadline pengumpulan: **Sabtu, 26 Desember 2026**.
 
 ## Status per ketentuan
 
@@ -9,19 +9,16 @@ Dicek 15 Desember 2026 terhadap ketentuan dosen (*Tugas Besar Kecerdasan Buatan*
 | Program Python, disimpan di GitHub publik | Selesai | – |
 | Dataset minimal 100 sampel | Selesai | – (172 gerai Indomaret, 144 Alfamart, 100 skenario per kombinasi) |
 | Teknik AI dari materi kuliah (opsi 3: Algoritma Genetika) | Selesai | – |
-| Laporan memakai template dosen | Selesai (`2_Laporan/`) | NIM, kontribusi anggota, kode MK/SKS/kelas, link Drive, link YouTube |
-| Kontribusi setiap anggota ditulis di laporan | **Belum** | Isi tabel "Kontribusi Anggota" di laporan |
-| Laporan diunggah ke Google Drive (publik) | **Belum** | Unggah, lalu tempel link-nya di laporan dan slide 9 |
-| Slide maksimal 15, struktur Pendahuluan sampai Kesimpulan | Selesai (`3_Presentasi/`, 15 slide) | NIM di slide 1, link Drive dan YouTube di slide 9 |
+| Laporan memakai template dosen | Selesai (`2_Laporan/`) | Tugas dan foto anggota, link YouTube |
+| Kontribusi setiap anggota ditulis di laporan | **Belum** | Isi bagian "Tim Penyusun" di laporan (foto dan tugas) |
+| Laporan diunggah ke Google Drive (publik) | **Belum** | Link folder sudah ada di laporan dan slide 8. Folder masih kosong (dicek 23 Des 2026): unggah laporan final ke sana |
+| Slide maksimal 15, struktur Pendahuluan sampai Kesimpulan | Selesai (`3_Presentasi/`, 15 slide) | Link YouTube di slide 8 |
 | Video maksimal 10 menit, diunggah ke YouTube (publik) | **Belum** | Rekam dan unggah (lihat syarat di bawah) |
 
 ## Daftar isian (hanya kelompok yang tahu)
 
-1. **NIM ketiga anggota**: laporan (halaman judul dan tabel kontribusi) dan slide 1.
-2. **Kontribusi tiap anggota**: tabel "Kontribusi Anggota" di laporan.
-3. **Deskripsi mata kuliah**: kode mata kuliah, jumlah SKS, dan kelas.
-4. **Link Google Drive** laporan: di bagian Deskripsi Mata Kuliah laporan dan slide 9.
-5. **Link YouTube** video: di tempat yang sama.
+1. **Foto dan tugas tiap anggota**: bagian "Tim Penyusun" di akhir laporan (format dari template dosen).
+2. **Link YouTube** video: di bagian Deskripsi Mata Kuliah laporan dan slide 8.
 
 Setelah diisi, ekspor ulang PDF dari Word/PowerPoint agar `*.pdf` di folder 2 dan 3 ikut diperbarui.
 
@@ -36,5 +33,5 @@ Setelah diisi, ekspor ulang PDF dari Word/PowerPoint agar `*.pdf` di folder 2 da
 
 ## Catatan kecil (opsional)
 
-- Slide 1, 4, 5, 6, dan 15 menyebut "Dijkstra". Di materi kuliah algoritma ini disebut Uniform Cost Search (UCS). Laporan memakai "Uniform Cost Search"; slide boleh dibiarkan karena slide 4 sudah menulis "Dijkstra (UCS)".
+- GA sudah diganti ke versi yang hanya memakai materi *13 Algoritma Genetika* (16 Des 2026). Hasilnya kalah dari Greedy pada 20 dan 30 gerai; ini dilaporkan apa adanya di laporan dan slide 14.
 - Footer pada template dosen berisi dua field nomor halaman, sehingga nomor tampil ganda ("11", "22"). Di laporan ini satu field sudah dihapus.

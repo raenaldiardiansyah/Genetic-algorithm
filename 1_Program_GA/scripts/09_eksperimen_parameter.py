@@ -1,10 +1,12 @@
 """Eksperimen parameter GA pada skenario TERPISAH (k = 101..), anggaran sama 100.000 evaluasi.
-Satu faktor diubah sekali waktu dari konfigurasi dasar; patokan = Greedy (nearest neighbor).
+Semua kombinasi ukuran populasi, Pc, dan Pm dari materi "13 Algoritma Genetika" dicoba:
+populasi 10, 20, 50 (contoh di materi); Pc 0,6-0,9; Pm 0,01-0,03, yaitu bagian rentang praktik
+0,01-0,05 yang tidak melebihi 1/(jumlah gen dalam kromosom) = 1/30. Patokan = Greedy Search.
 
     python scripts/09_eksperimen_parameter.py --merek indomaret --n 30
     python scripts/09_eksperimen_parameter.py --jumlah 2 --seeds 1 --n 20     # uji cepat
 """
-import sys, os, pathlib, argparse, time, csv
+import sys, os, pathlib, argparse, time
 RAKIT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAKIT))
 os.chdir(RAKIT)
@@ -13,19 +15,12 @@ import pandas as pd
 from multiprocessing import Pool
 from ga_rute import konfig
 from ga_rute.ga import jalankan_ga
-from ga_rute.baselines import nearest_neighbor
+from ga_rute.baselines import greedy_search
 from ga_rute.skenario import skenario_ke
 
 ANGGARAN = 100_000
-DASAR = dict(pop=100, mut=0.2, crossover="ox", seleksi="turnamen", lokal=None)
-KONFIG = {"dasar": {}}
-for p in (50, 200):
-    KONFIG[f"pop={p}"] = dict(pop=p)
-for m in (0.02, 0.05, 0.1, 0.5):
-    KONFIG[f"mutasi={m}"] = dict(mut=m)
-KONFIG["PMX"] = dict(crossover="pmx")
-KONFIG["rank"] = dict(seleksi="rank")
-KONFIG["+2opt"] = dict(lokal="akhir")
+KONFIG = {f"pop={p} Pc={pc} Pm={pm}": dict(pop=p, pc=pc, pm=pm)
+          for p in (10, 20, 50) for pc in (0.6, 0.7, 0.8, 0.9) for pm in (0.01, 0.02, 0.03)}
 _CACHE = {}
 
 
@@ -42,11 +37,10 @@ def kerjakan(arg):
     Ds, seed, gudang = _skenario(merek, n, k)
     if nama == "Greedy":
         return dict(konfig=nama, skenario=k, gudang=gudang, seed_ke=0,
-                    km=nearest_neighbor(Ds)[1], detik=0.0)
-    c = {**DASAR, **KONFIG[nama]}
+                    km=greedy_search(Ds)[1], detik=0.0)
+    c = KONFIG[nama]
     t = time.time()
-    _, km, _ = jalankan_ga(Ds, c["pop"], ANGGARAN // c["pop"], p_mut=c["mut"],
-                           crossover=c["crossover"], seleksi=c["seleksi"], lokal=c["lokal"],
+    _, km, _ = jalankan_ga(Ds, c["pop"], ANGGARAN // c["pop"], p_c=c["pc"], p_m=c["pm"],
                            seed=seed + 7919 * seed_ke)
     return dict(konfig=nama, skenario=k, gudang=gudang, seed_ke=seed_ke, km=km,
                 detik=time.time() - t)
@@ -77,13 +71,12 @@ def main():
     ga = df[df.konfig != "Greedy"].copy()
     ga["hemat_pct"] = 100 * (ga["skenario"].map(ref) - ga["km"]) / ga["skenario"].map(ref)
     per_skenario = ga.groupby(["konfig", "skenario"])["hemat_pct"].mean().unstack(0)   # rata2 antar seed
-    dasar = per_skenario["dasar"]
     baris = []
-    for nama in KONFIG:
+    for nama, c in KONFIG.items():
         x = per_skenario[nama]
-        baris.append(dict(konfigurasi=nama, hemat_rata_pct=x.mean(), hemat_median_pct=x.median(),
+        baris.append(dict(konfigurasi=nama, pop=c["pop"], pc=c["pc"], pm=c["pm"],
+                          hemat_rata_pct=x.mean(), hemat_median_pct=x.median(),
                           hemat_std_antar_skenario=x.std(),
-                          lebih_baik_dari_dasar_pct=100 * float((x > dasar + 1e-9).mean()) if nama != "dasar" else np.nan,
                           detik_per_run=ga[ga.konfig == nama]["detik"].mean()))
     ring = pd.DataFrame(baris).sort_values("hemat_rata_pct", ascending=False)
     pd.set_option("display.width", 200)

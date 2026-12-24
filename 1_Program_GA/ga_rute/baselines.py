@@ -1,9 +1,10 @@
-"""Pembanding: Greedy (Nearest Neighbor) dan A* (optimal, hanya untuk N kecil)."""
+"""Pembanding dari materi "AI sebagai Masalah Pelacakan - Informed Searching": Greedy Search dan A* Search."""
 import numpy as np
 
 
-def nearest_neighbor(D):
-    """Selalu ke toko terdekat yang belum dikunjungi. Kembalikan (rute, panjang)."""
+def greedy_search(D):
+    """Greedy Search: tiap langkah pilih toko yang tampak paling dekat (pilihan terbaik lokal),
+    jadi tidak menjamin optimal. Kembalikan (rute, panjang)."""
     n = D.shape[0] - 1
     belum = set(range(1, n + 1))
     posisi, rute, total = 0, [], 0.0

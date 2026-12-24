@@ -1,4 +1,4 @@
-"""Langkah 2b: bangun matriks jarak jalan (Dijkstra) dari data hasil 01_unduh_osm.py."""
+"""Langkah 2b: bangun matriks jarak jalan (Uniform Cost Search) dari data hasil 01_unduh_osm.py."""
 import sys, os, pathlib
 RAKIT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAKIT))

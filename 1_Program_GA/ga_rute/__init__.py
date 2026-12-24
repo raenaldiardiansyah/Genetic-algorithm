@@ -1,1 +1,1 @@
-"""Paket GA untuk optimasi rute distribusi (ATSP satu truk)."""
+"""Paket GA untuk optimasi rute distribusi (TSP asimetris satu truk)."""
